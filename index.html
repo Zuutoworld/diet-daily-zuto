@@ -1,0 +1,1449 @@
+<!doctype html>
+<html lang="id" class="h-full bg-zinc-950 text-zinc-100">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ZutoFit - Personal Fitness & Diet Tracker</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Font Awesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['"Plus Jakarta Sans"', "sans-serif"],
+            },
+            colors: {
+              brand: {
+                50: "#f0fdf4",
+                100: "#dcfce7",
+                200: "#bbf7d0",
+                300: "#86efac",
+                400: "#4ade80",
+                500: "#22c55e",
+                600: "#16a34a",
+                700: "#15803d",
+                800: "#166534",
+                950: "#022c22",
+              },
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      /* Custom scrollbar */
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #09090b;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #27272a;
+        border-radius: 3px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #3f3f46;
+      }
+      .tab-content {
+        display: none;
+      }
+      .tab-content.active {
+        display: block;
+      }
+    </style>
+  </head>
+  <body class="flex flex-col md:flex-row h-full overflow-hidden">
+    <!-- Toast Notification -->
+    <div
+      id="toast"
+      class="fixed top-5 right-5 z-50 transform translate-y-[-150%] transition-transform duration-300 ease-out bg-zinc-900 border border-brand-500/30 text-zinc-100 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3"
+    >
+      <div
+        class="bg-brand-500/20 text-brand-400 p-2 rounded-lg"
+        id="toast-icon"
+      >
+        <i class="fa-solid fa-circle-check"></i>
+      </div>
+      <div>
+        <p class="font-semibold text-sm" id="toast-title">Sukses!</p>
+        <p class="text-xs text-zinc-400" id="toast-message">
+          Target Anda berhasil diperbarui.
+        </p>
+      </div>
+    </div>
+
+    <!-- SIDEBAR (Desktop) -->
+    <aside
+      class="hidden md:flex flex-col w-64 bg-zinc-900 border-r border-zinc-800 p-6 flex-shrink-0"
+    >
+      <div class="flex items-center gap-3 mb-8">
+        <div
+          class="bg-brand-500 text-zinc-950 p-2.5 rounded-xl font-black text-xl flex items-center justify-center shadow-lg shadow-brand-500/20"
+        >
+          <i class="fa-solid fa-fire-flame-curved"></i>
+        </div>
+        <div>
+          <h1
+            class="font-extrabold text-lg tracking-tight bg-gradient-to-r from-brand-400 to-emerald-400 bg-clip-text text-transparent"
+          >
+            ZutoFit
+          </h1>
+          <p
+            class="text-[10px] text-zinc-400 uppercase tracking-widest font-bold"
+          >
+            Diet & Tracker Plan
+          </p>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="flex-1 space-y-1.5">
+        <button
+          onclick="switchTab('dashboard')"
+          id="nav-dashboard"
+          class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/50"
+        >
+          <i class="fa-solid fa-chart-simple w-5 text-center text-base"></i>
+          Dashboard
+        </button>
+        <button
+          onclick="switchTab('fitness')"
+          id="nav-fitness"
+          class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/50"
+        >
+          <i class="fa-solid fa-person-running w-5 text-center text-base"></i>
+          Fitness Tracker
+        </button>
+        <button
+          onclick="switchTab('diet')"
+          id="nav-diet"
+          class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/50"
+        >
+          <i class="fa-solid fa-carrot w-5 text-center text-base"></i>
+          Diet & Water
+        </button>
+        <button
+          onclick="switchTab('settings')"
+          id="nav-settings"
+          class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/50"
+        >
+          <i class="fa-solid fa-sliders w-5 text-center text-base"></i>
+          Atur Target
+        </button>
+      </nav>
+
+      <!-- Footer / Credits -->
+      <div class="mt-auto pt-6 border-t border-zinc-800">
+        <div
+          class="flex items-center gap-3 p-2 bg-zinc-950 rounded-xl border border-zinc-800"
+        >
+          <div
+            class="w-9 h-9 rounded-full bg-brand-500/20 text-brand-400 flex items-center justify-center font-bold text-sm"
+          >
+            MZ
+          </div>
+          <div>
+            <p class="text-xs font-bold text-zinc-300">Maul Assistant</p>
+            <p class="text-[10px] text-zinc-500">For King Zuto 👑</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MOBILE TOP HEADER -->
+    <header
+      class="md:hidden flex items-center justify-between px-6 py-4 bg-zinc-900 border-b border-zinc-800 flex-shrink-0"
+    >
+      <div class="flex items-center gap-2.5">
+        <div
+          class="bg-brand-500 text-zinc-950 p-2 rounded-lg font-bold text-sm flex items-center justify-center shadow-md"
+        >
+          <i class="fa-solid fa-fire-flame-curved"></i>
+        </div>
+        <h1
+          class="font-extrabold text-base bg-gradient-to-r from-brand-400 to-emerald-400 bg-clip-text text-transparent"
+        >
+          ZutoFit
+        </h1>
+      </div>
+      <div
+        class="flex items-center gap-2 bg-zinc-950 px-3 py-1.5 rounded-full border border-zinc-800 text-[11px] font-bold text-zinc-400"
+      >
+        <i class="fa-solid fa-crown text-amber-500"></i> King Zuto
+      </div>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <main class="flex-1 flex flex-col h-full overflow-hidden">
+      <!-- TOP BANNER (Welcome & Quote) -->
+      <section
+        class="p-6 pb-2 border-b border-zinc-900/50 flex-shrink-0 hidden md:block"
+      >
+        <div
+          class="flex flex-col md:flex-row md:items-center justify-between gap-4"
+        >
+          <div>
+            <h2
+              class="text-xl md:text-2xl font-black text-zinc-100 flex items-center gap-2"
+            >
+              Selamat Datang Kembali,
+              <span
+                class="bg-gradient-to-r from-amber-400 to-orange-400 bg-clip-text text-transparent"
+                >King Zuto!</span
+              >
+              👑
+            </h2>
+            <p class="text-xs text-zinc-400 mt-1" id="current-date-string">
+              Memuat tanggal...
+            </p>
+          </div>
+          <div
+            class="bg-zinc-900 border border-zinc-800 px-4 py-2.5 rounded-xl flex items-center gap-3 max-w-sm"
+          >
+            <div class="text-amber-500 text-lg">
+              <i class="fa-solid fa-lightbulb"></i>
+            </div>
+            <p class="text-[11px] text-zinc-400 italic" id="daily-quote">
+              "Kesehatan adalah investasi terbaik untuk masa depan kekuasaanmu,
+              King!"
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- DYNAMIC SCREEN CONTENT -->
+      <div class="flex-1 overflow-y-auto p-6 pb-24 md:pb-8">
+        <!-- MOBILE GREETINGS (Shown inside scroll on mobile) -->
+        <div class="block md:hidden mb-6">
+          <h2 class="text-xl font-black text-zinc-100">
+            Halo,
+            <span
+              class="bg-gradient-to-r from-amber-400 to-orange-400 bg-clip-text text-transparent"
+              >King Zuto!</span
+            >
+            👑
+          </h2>
+          <p class="text-xs text-zinc-400 mt-1" id="current-date-string-mobile">
+            Memuat tanggal...
+          </p>
+        </div>
+
+        <!-- ================== 1. DASHBOARD TAB ================== -->
+        <section id="tab-dashboard" class="tab-content active space-y-6">
+          <!-- Quick Overview Widgets -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Calorie Card -->
+            <div
+              class="bg-zinc-900 p-4 rounded-2xl border border-zinc-800 flex flex-col justify-between"
+            >
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold text-zinc-400"
+                  >Kalori Terbakar</span
+                >
+                <div
+                  class="w-8 h-8 rounded-lg bg-orange-500/10 text-orange-400 flex items-center justify-center text-xs"
+                >
+                  <i class="fa-solid fa-bolt"></i>
+                </div>
+              </div>
+              <div>
+                <p
+                  class="text-xl md:text-2xl font-extrabold"
+                  id="dash-calories-burned"
+                >
+                  0 <span class="text-xs font-medium text-zinc-500">kcal</span>
+                </p>
+                <div class="flex items-center gap-1.5 mt-1.5">
+                  <div
+                    class="flex-1 bg-zinc-800 h-1.5 rounded-full overflow-hidden"
+                  >
+                    <div
+                      class="bg-orange-500 h-full rounded-full transition-all duration-500"
+                      id="dash-calories-burned-progress"
+                      style="width: 0%"
+                    ></div>
+                  </div>
+                  <span
+                    class="text-[10px] font-bold text-zinc-400"
+                    id="dash-calories-burned-percent"
+                    >0%</span
+                  >
+                </div>
+              </div>
+            </div>
+
+            <!-- Water Card -->
+            <div
+              class="bg-zinc-900 p-4 rounded-2xl border border-zinc-800 flex flex-col justify-between"
+            >
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold text-zinc-400"
+                  >Asupan Air</span
+                >
+                <div
+                  class="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center text-xs"
+                >
+                  <i class="fa-solid fa-droplet"></i>
+                </div>
+              </div>
+              <div>
+                <p class="text-xl md:text-2xl font-extrabold" id="dash-water">
+                  0 <span class="text-xs font-medium text-zinc-500">ml</span>
+                </p>
+                <div class="flex items-center gap-1.5 mt-1.5">
+                  <div
+                    class="flex-1 bg-zinc-800 h-1.5 rounded-full overflow-hidden"
+                  >
+                    <div
+                      class="bg-blue-500 h-full rounded-full transition-all duration-500"
+                      id="dash-water-progress"
+                      style="width: 0%"
+                    ></div>
+                  </div>
+                  <span
+                    class="text-[10px] font-bold text-zinc-400"
+                    id="dash-water-percent"
+                    >0%</span
+                  >
+                </div>
+              </div>
+            </div>
+
+            <!-- Calorie Intake Card -->
+            <div
+              class="bg-zinc-900 p-4 rounded-2xl border border-zinc-800 flex flex-col justify-between"
+            >
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold text-zinc-400"
+                  >Kalori Masuk</span
+                >
+                <div
+                  class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-xs"
+                >
+                  <i class="fa-solid fa-utensils"></i>
+                </div>
+              </div>
+              <div>
+                <p
+                  class="text-xl md:text-2xl font-extrabold"
+                  id="dash-calories-intake"
+                >
+                  0 <span class="text-xs font-medium text-zinc-500">kcal</span>
+                </p>
+                <div class="flex items-center gap-1.5 mt-1.5">
+                  <div
+                    class="flex-1 bg-zinc-800 h-1.5 rounded-full overflow-hidden"
+                  >
+                    <div
+                      class="bg-emerald-500 h-full rounded-full transition-all duration-500"
+                      id="dash-calories-intake-progress"
+                      style="width: 0%"
+                    ></div>
+                  </div>
+                  <span
+                    class="text-[10px] font-bold text-zinc-400"
+                    id="dash-calories-intake-percent"
+                    >0%</span
+                  >
+                </div>
+              </div>
+            </div>
+
+            <!-- Today's Completion Card -->
+            <div
+              class="bg-zinc-900 p-4 rounded-2xl border border-zinc-800 flex flex-col justify-between"
+            >
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold text-zinc-400"
+                  >Workout Streak</span
+                >
+                <div
+                  class="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center text-xs"
+                >
+                  <i class="fa-solid fa-fire"></i>
+                </div>
+              </div>
+              <div>
+                <p class="text-xl md:text-2xl font-extrabold" id="dash-streak">
+                  0 <span class="text-xs font-medium text-zinc-500">hari</span>
+                </p>
+                <p
+                  class="text-[10px] text-zinc-400 mt-1.5 flex items-center gap-1"
+                >
+                  <i class="fa-solid fa-check-double text-brand-400"></i> Jaga
+                  konsistensimu, King!
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Main dashboard content splits: Left (Workout Progress), Right (Today's Plan Overview) -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Left: Exercise Targets List -->
+            <div
+              class="lg:col-span-2 bg-zinc-900 p-6 rounded-2xl border border-zinc-800"
+            >
+              <div class="flex items-center justify-between mb-6">
+                <div>
+                  <h3 class="text-base font-bold text-zinc-100">
+                    Target Latihan Hari Ini
+                  </h3>
+                  <p class="text-xs text-zinc-400">
+                    Fokus pada progres harian Anda
+                  </p>
+                </div>
+                <button
+                  onclick="switchTab('fitness')"
+                  class="text-xs font-bold text-brand-400 hover:text-brand-300 flex items-center gap-1 transition-colors"
+                >
+                  Kelola Latihan
+                  <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                </button>
+              </div>
+
+              <!-- Exercises Row Cards -->
+              <div class="space-y-4">
+                <!-- Running Tracker Card -->
+                <div
+                  class="p-4 bg-zinc-950 rounded-xl border border-zinc-800 flex items-center justify-between"
+                >
+                  <div class="flex items-center gap-4">
+                    <div
+                      class="w-10 h-10 rounded-xl bg-orange-500/10 text-orange-400 flex items-center justify-center text-lg"
+                    >
+                      <i class="fa-solid fa-person-running"></i>
+                    </div>
+                    <div>
+                      <h4 class="font-bold text-sm text-zinc-100">Berlari</h4>
+                      <p class="text-xs text-zinc-400 mt-0.5">
+                        Target: <span id="dash-run-target">30</span> menit
+                      </p>
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <p
+                      class="text-sm font-bold text-zinc-200"
+                      id="dash-run-progress-text"
+                    >
+                      0 / 30 m
+                    </p>
+                    <span
+                      class="text-[10px] px-2 py-0.5 rounded-full bg-orange-500/10 text-orange-400 font-bold"
+                      id="dash-run-status"
+                      >Belum Mulai</span
+                    >
+                  </div>
+                </div>
+
+                <!-- Pushup Tracker Card -->
+                <div
+                  class="p-4 bg-zinc-950 rounded-xl border border-zinc-800 flex items-center justify-between"
+                >
+                  <div class="flex items-center gap-4">
+                    <div
+                      class="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center text-base"
+                    >
+                      <i class="fa-solid fa-dumbbell"></i>
+                    </div>
+                    <div>
+                      <h4 class="font-bold text-sm text-zinc-100">Push-Up</h4>
+                      <p class="text-xs text-zinc-400 mt-0.5">
+                        Target: <span id="dash-pushup-target">50</span> kali
+                      </p>
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <p
+                      class="text-sm font-bold text-zinc-200"
+                      id="dash-pushup-progress-text"
+                    >
+                      0 / 50 x
+                    </p>
+                    <span
+                      class="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-400 font-bold"
+                      id="dash-pushup-status"
+                      >Belum Mulai</span
+                    >
+                  </div>
+                </div>
+
+                <!-- Situp Tracker Card -->
+                <div
+                  class="p-4 bg-zinc-950 rounded-xl border border-zinc-800 flex items-center justify-between"
+                >
+                  <div class="flex items-center gap-4">
+                    <div
+                      class="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center text-lg"
+                    >
+                      <i class="fa-solid fa-child-reaching"></i>
+                    </div>
+                    <div>
+                      <h4 class="font-bold text-sm text-zinc-100">Sit-Up</h4>
+                      <p class="text-xs text-zinc-400 mt-0.5">
+                        Target: <span id="dash-situp-target">50</span> kali
+                      </p>
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <p
+                      class="text-sm font-bold text-zinc-200"
+                      id="dash-situp-progress-text"
+                    >
+                      0 / 50 x
+                    </p>
+                    <span
+                      class="text-[10px] px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-400 font-bold"
+                      id="dash-situp-status"
+                      >Belum Mulai</span
+                    >
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Quick Activity Panel & Water Logger -->
+            <div class="space-y-6">
+              <!-- Quick Diet & Water logging Widget -->
+              <div class="bg-zinc-900 p-6 rounded-2xl border border-zinc-800">
+                <h3 class="text-base font-bold text-zinc-100 mb-2">
+                  Log Air Cepat
+                </h3>
+                <p class="text-xs text-zinc-400 mb-4">
+                  Hidrasi tubuh Anda agar performa tetap maksimal
+                </p>
+
+                <div class="grid grid-cols-2 gap-3 mb-4">
+                  <button
+                    onclick="quickAddWater(250)"
+                    class="py-3 px-4 bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 hover:border-blue-500/40 rounded-xl flex flex-col items-center gap-1 transition-all"
+                  >
+                    <span class="text-blue-400 text-base"
+                      ><i class="fa-solid fa-glass-water"></i
+                    ></span>
+                    <span class="text-xs font-bold">+250 ml</span>
+                  </button>
+                  <button
+                    onclick="quickAddWater(500)"
+                    class="py-3 px-4 bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 hover:border-blue-500/40 rounded-xl flex flex-col items-center gap-1 transition-all"
+                  >
+                    <span class="text-blue-400 text-lg"
+                      ><i class="fa-solid fa-glass-water"></i
+                    ></span>
+                    <span class="text-xs font-bold">+500 ml</span>
+                  </button>
+                </div>
+
+                <button
+                  onclick="switchTab('diet')"
+                  class="w-full py-2.5 bg-zinc-950 hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200 text-xs font-bold rounded-xl border border-zinc-800 transition-colors"
+                >
+                  Log Air & Makanan Lainnya
+                </button>
+              </div>
+
+              <!-- King Zuto's Motivation Box -->
+              <div
+                class="bg-gradient-to-br from-brand-950/40 to-emerald-950/20 p-6 rounded-2xl border border-brand-500/20 text-center relative overflow-hidden"
+              >
+                <div
+                  class="absolute -right-6 -bottom-6 text-brand-500/10 text-7xl font-black rotate-12"
+                >
+                  <i class="fa-solid fa-crown"></i>
+                </div>
+                <div
+                  class="w-12 h-12 bg-brand-500/20 text-brand-400 rounded-full flex items-center justify-center mx-auto mb-3 text-lg"
+                >
+                  <i class="fa-solid fa-trophy"></i>
+                </div>
+                <h4 class="font-extrabold text-sm text-zinc-100">
+                  Disiplin Adalah Kunci
+                </h4>
+                <p
+                  class="text-xs text-zinc-400 mt-1 max-w-[200px] mx-auto leading-relaxed"
+                >
+                  King Zuto tidak pernah melewatkan target harian. Tetap
+                  semangat, King! 👑
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Logs List -->
+          <div class="bg-zinc-900 p-6 rounded-2xl border border-zinc-800">
+            <h3 class="text-base font-bold text-zinc-100 mb-4">
+              Riwayat Aktivitas Hari Ini
+            </h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs text-zinc-400">
+                <thead>
+                  <tr
+                    class="border-b border-zinc-800 text-zinc-500 uppercase tracking-wider font-bold"
+                  >
+                    <th class="py-3 px-2">Jam</th>
+                    <th class="py-3 px-2">Kategori</th>
+                    <th class="py-3 px-2">Aktivitas / Detail</th>
+                    <th class="py-3 px-2 text-right">Nilai / Kalori</th>
+                  </tr>
+                </thead>
+                <tbody
+                  id="dash-activity-tbody"
+                  class="divide-y divide-zinc-800/50"
+                >
+                  <!-- Dynamic dynamic rows go here -->
+                  <tr>
+                    <td colspan="4" class="py-4 text-center text-zinc-500">
+                      Belum ada aktivitas hari ini. Mulai latihan atau catat
+                      makananmu!
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================== 2. FITNESS TAB ================== -->
+        <section id="tab-fitness" class="tab-content space-y-6">
+          <!-- Tab title and quick action -->
+          <div
+            class="flex flex-col sm:flex-row justify-between sm:items-center gap-4 bg-zinc-900 p-6 rounded-2xl border border-zinc-800"
+          >
+            <div>
+              <h3 class="text-lg font-bold text-zinc-100">
+                Pelacak Latihan Fisik
+              </h3>
+              <p class="text-xs text-zinc-400 mt-1">
+                Catat aktivitas fisikmu dan capai target olahraga harian.
+              </p>
+            </div>
+            <div
+              class="flex items-center gap-2 bg-zinc-950 px-4 py-2 rounded-xl border border-zinc-800"
+            >
+              <span class="text-xs font-bold text-zinc-400"
+                >Kapasitas Active Burn:</span
+              >
+              <span
+                class="text-sm font-black text-orange-400"
+                id="fit-active-burn-target"
+                >0 kcal</span
+              >
+            </div>
+          </div>
+
+          <!-- Target inputs and direct logging grid -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- 1. Running Tracker Form and Gauge -->
+            <div
+              class="bg-zinc-900 p-6 rounded-2xl border border-zinc-800 flex flex-col justify-between space-y-5"
+            >
+              <div class="flex items-center justify-between">
+                <h4
+                  class="font-bold text-sm text-zinc-100 flex items-center gap-2"
+                >
+                  <span class="text-orange-500"
+                    ><i class="fa-solid fa-person-running"></i
+                  ></span>
+                  Berlari
+                </h4>
+                <span
+                  class="text-xs px-2.5 py-1 rounded-full bg-orange-500/10 text-orange-400 font-bold"
+                  id="fit-run-badge"
+                  >0% Terpenuhi</span
+                >
+              </div>
+
+              <div class="py-4 text-center">
+                <p
+                  class="text-4xl font-black text-orange-500"
+                  id="fit-run-progress-val"
+                >
+                  0 <span class="text-sm font-bold text-zinc-400">/ 30 m</span>
+                </p>
+                <p class="text-xs text-zinc-500 mt-1">
+                  Menit durasi lari harian
+                </p>
+              </div>
+
+              <div class="space-y-3">
+                <label
+                  class="block text-xs font-bold text-zinc-400 uppercase tracking-wider"
+                  >Log Tambahan Menit Lari</label
+                >
+                <div class="flex gap-2">
+                  <input
+                    type="number"
+                    id="input-run-val"
+                    placeholder="Min"
+                    class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-zinc-100 focus:outline-none focus:border-orange-500/60 font-semibold"
+                    min="1"
+                  />
+                  <button
+                    onclick="logRunning()"
+                    class="px-5 bg-orange-500 hover:bg-orange-600 text-zinc-950 font-extrabold text-sm rounded-xl transition-colors whitespace-nowrap"
+                  >
+                    Simpan
+                  </button>
+                </div>
+                <div class="flex gap-2">
+                  <button
+                    onclick="quickLogExercise('run', 5)"
+                    class="flex-1 py-1.5 bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-[10px] font-bold rounded-lg transition-colors"
+                  >
+                    +5 Min
+                  </button>
+                  <button
+                    onclick="quickLogExercise('run', 15)"
+                    class="flex-1 py-1.5 bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-[10px] font-bold rounded-lg transition-colors"
+                  >
+                    +15 Min
+                  </button>
+                  <button
+                    onclick="quickLogExercise('run', 30)"
+                    class="flex-1 py-1.5 bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-[10px] font-bold rounded-lg transition-colors"
+                  >
+                    +30 Min
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. Push-up Tracker Form and Gauge -->
+            <div
+              class="bg-zinc-900 p-6 rounded-2xl border border-zinc-800 flex flex-col justify-between space-y-5"
+            >
+              <div class="flex items-center justify-between">
+                <h4
+                  class="font-bold text-sm text-zinc-100 flex items-center gap-2"
+                >
+                  <span class="text-blue-500"
+                    ><i class="fa-solid fa-dumbbell"></i
+                  ></span>
+                  Push-Up
+                </h4>
+                <span
+                  class="text-xs px-2.5 py-1 rounded-full bg-blue-500/10 text-blue-400 font-bold"
+                  id="fit-pushup-badge"
+                  >0% Terpenuhi</span
+                >
+              </div>
+
+              <div class="py-4 text-center">
+                <p
+                  class="text-4xl font-black text-blue-500"
+                  id="fit-pushup-progress-val"
+                >
+                  0 <span class="text-sm font-bold text-zinc-400">/ 50 x</span>
+                </p>
+                <p class="text-xs text-zinc-500 mt-1">Repetisi push-up</p>
+              </div>
+
+              <div class="space-y-3">
+                <label
+                  class="block text-xs font-bold text-zinc-400 uppercase tracking-wider"
+                  >Log Tambahan Push-Up</label
+                >
+                <div class="flex gap-2">
+                  <input
+                    type="number"
+                    id="input-pushup-val"
+                    placeholder="Reps"
+                    class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-zinc-100 focus:outline-none focus:border-blue-500/60 font-semibold"
+                    min="1"
+                  />
+                  <button
+                    onclick="logPushup()"
+                    class="px-5 bg-blue-500 hover:bg-blue-600 text-zinc-950 font-extrabold text-sm rounded-xl transition-colors whitespace-nowrap"
+                  >
+                    Simpan
+                  </button>
+                </div>
+                <div class="flex gap-2">
+                  <button
+                    onclick="quickLogExercise('pushup', 10)"
+                    class="flex-1 py-1.5 bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-[10px] font-bold rounded-lg transition-colors"
+                  >
+                    +10 Reps
+                  </button>
+                  <button
+                    onclick="quickLogExercise('pushup', 20)"
+                    class="flex-1 py-1.5 bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-[10px] font-bold rounded-lg transition-colors"
+                  >
+                    +20 Reps
+                  </button>
+                  <button
+                    onclick="quickLogExercise('pushup', 50)"
+                    class="flex-1 py-1.5 bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-[10px] font-bold rounded-lg transition-colors"
+                  >
+                    +50 Reps
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. Sit-up Tracker Form and Gauge -->
+            <div
+              class="bg-zinc-900 p-6 rounded-2xl border border-zinc-800 flex flex-col justify-between space-y-5"
+            >
+              <div class="flex items-center justify-between">
+                <h4
+                  class="font-bold text-sm text-zinc-100 flex items-center gap-2"
+                >
+                  <span class="text-purple-500"
+                    ><i class="fa-solid fa-child-reaching"></i
+                  ></span>
+                  Sit-Up
+                </h4>
+                <span
+                  class="text-xs px-2.5 py-1 rounded-full bg-purple-500/10 text-purple-400 font-bold"
+                  id="fit-situp-badge"
+                  >0% Terpenuhi</span
+                >
+              </div>
+
+              <div class="py-4 text-center">
+                <p
+                  class="text-4xl font-black text-purple-500"
+                  id="fit-situp-progress-val"
+                >
+                  0 <span class="text-sm font-bold text-zinc-400">/ 50 x</span>
+                </p>
+                <p class="text-xs text-zinc-500 mt-1">Repetisi sit-up</p>
+              </div>
+
+              <div class="space-y-3">
+                <label
+                  class="block text-xs font-bold text-zinc-400 uppercase tracking-wider"
+                  >Log Tambahan Sit-Up</label
+                >
+                <div class="flex gap-2">
+                  <input
+                    type="number"
+                    id="input-situp-val"
+                    placeholder="Reps"
+                    class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-zinc-100 focus:outline-none focus:border-purple-500/60 font-semibold"
+                    min="1"
+                  />
+                  <button
+                    onclick="logSitup()"
+                    class="px-5 bg-purple-500 hover:bg-purple-600 text-zinc-950 font-extrabold text-sm rounded-xl transition-colors whitespace-nowrap"
+                  >
+                    Simpan
+                  </button>
+                </div>
+                <div class="flex gap-2">
+                  <button
+                    onclick="quickLogExercise('situp', 10)"
+                    class="flex-1 py-1.5 bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-[10px] font-bold rounded-lg transition-colors"
+                  >
+                    +10 Reps
+                  </button>
+                  <button
+                    onclick="quickLogExercise('situp', 20)"
+                    class="flex-1 py-1.5 bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-[10px] font-bold rounded-lg transition-colors"
+                  >
+                    +20 Reps
+                  </button>
+                  <button
+                    onclick="quickLogExercise('situp', 50)"
+                    class="flex-1 py-1.5 bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-[10px] font-bold rounded-lg transition-colors"
+                  >
+                    +50 Reps
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Custom Workout Log Form -->
+          <div class="bg-zinc-900 p-6 rounded-2xl border border-zinc-800">
+            <h4
+              class="font-bold text-sm text-zinc-100 mb-4 flex items-center gap-2"
+            >
+              <span class="text-brand-500"
+                ><i class="fa-solid fa-square-plus"></i
+              ></span>
+              Catat Latihan Tambahan Lainnya
+            </h4>
+            <form
+              id="custom-workout-form"
+              onsubmit="logCustomWorkout(event)"
+              class="grid grid-cols-1 md:grid-cols-4 gap-4"
+            >
+              <div>
+                <label
+                  class="block text-xs font-bold text-zinc-400 mb-1.5 uppercase tracking-wider"
+                  >Jenis Olahraga</label
+                >
+                <input
+                  type="text"
+                  id="custom-workout-name"
+                  placeholder="misal: Angkat Beban, Renang, dll"
+                  required
+                  class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-zinc-100 focus:outline-none focus:border-brand-500/60 font-semibold"
+                />
+              </div>
+              <div>
+                <label
+                  class="block text-xs font-bold text-zinc-400 mb-1.5 uppercase tracking-wider"
+                  >Durasi (Menit)</label
+                >
+                <input
+                  type="number"
+                  id="custom-workout-duration"
+                  placeholder="misal: 30"
+                  required
+                  min="1"
+                  class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-zinc-100 focus:outline-none focus:border-brand-500/60 font-semibold"
+                />
+              </div>
+              <div>
+                <label
+                  class="block text-xs font-bold text-zinc-400 mb-1.5 uppercase tracking-wider"
+                  >Est. Kalori Terbakar (kcal)</label
+                >
+                <input
+                  type="number"
+                  id="custom-workout-calories"
+                  placeholder="misal: 200"
+                  required
+                  min="1"
+                  class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-zinc-100 focus:outline-none focus:border-brand-500/60 font-semibold"
+                />
+              </div>
+              <div class="flex items-end">
+                <button
+                  type="submit"
+                  class="w-full py-2.5 bg-brand-500 hover:bg-brand-600 text-zinc-950 font-black text-sm rounded-xl transition-colors shadow-lg shadow-brand-500/15"
+                >
+                  Catat Olahraga
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Exercise History list -->
+          <div class="bg-zinc-900 p-6 rounded-2xl border border-zinc-800">
+            <h3 class="text-base font-bold text-zinc-100 mb-4">
+              Daftar Olahraga Hari Ini
+            </h3>
+            <div id="workout-list-container" class="space-y-3">
+              <!-- Dynamic workouts listed here -->
+              <p class="text-xs text-zinc-500 text-center py-4">
+                Belum ada aktivitas olahraga tercatat untuk hari ini.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================== 3. DIET TAB ================== -->
+        <section id="tab-diet" class="tab-content space-y-6">
+          <!-- Water and Calories progress cards -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Water Intake Tracker -->
+            <div
+              class="bg-zinc-900 p-6 rounded-2xl border border-zinc-800 flex flex-col justify-between space-y-5"
+            >
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <h3
+                    class="text-base font-bold text-zinc-100 flex items-center gap-2"
+                  >
+                    <span class="text-blue-500"
+                      ><i class="fa-solid fa-droplet"></i
+                    ></span>
+                    Asupan Hidrasi Air
+                  </h3>
+                  <span
+                    class="text-xs px-2.5 py-1 rounded-full bg-blue-500/10 text-blue-400 font-bold"
+                    id="diet-water-percent-badge"
+                    >0% Terpenuhi</span
+                  >
+                </div>
+                <p class="text-xs text-zinc-400">
+                  Hidrasi teratur menjaga metabolisme tubuh bekerja optimal
+                  selama program diet.
+                </p>
+              </div>
+
+              <div class="py-4 text-center">
+                <p
+                  class="text-4xl font-black text-blue-500"
+                  id="diet-water-progress-val"
+                >
+                  0
+                  <span class="text-sm font-bold text-zinc-400">/ 3000 ml</span>
+                </p>
+                <!-- Virtual cup progress indicator -->
+                <div
+                  class="w-24 h-24 mx-auto mt-4 border-4 border-zinc-700 rounded-b-3xl relative overflow-hidden flex flex-col justify-end"
+                >
+                  <div
+                    id="water-fill-animation"
+                    class="bg-gradient-to-t from-blue-600 to-blue-400 w-full transition-all duration-700"
+                    style="height: 0%"
+                  ></div>
+                  <span
+                    class="absolute inset-0 flex items-center justify-center text-xs font-bold text-zinc-200 drop-shadow"
+                    id="water-fill-percent"
+                    >0%</span
+                  >
+                </div>
+              </div>
+
+              <!-- Manual add logging buttons -->
+              <div class="space-y-3">
+                <div class="grid grid-cols-3 gap-2">
+                  <button
+                    onclick="quickAddWater(250)"
+                    class="py-2 px-1 bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-xs font-bold rounded-lg transition-colors"
+                  >
+                    +250ml
+                  </button>
+                  <button
+                    onclick="quickAddWater(500)"
+                    class="py-2 px-1 bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-xs font-bold rounded-lg transition-colors"
+                  >
+                    +500ml
+                  </button>
+                  <button
+                    onclick="quickAddWater(1000)"
+                    class="py-2 px-1 bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-xs font-bold rounded-lg transition-colors"
+                  >
+                    +1L
+                  </button>
+                </div>
+                <div class="flex gap-2">
+                  <input
+                    type="number"
+                    id="input-custom-water"
+                    placeholder="Jumlah custom ml"
+                    class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-xs text-zinc-100 focus:outline-none focus:border-blue-500 font-semibold"
+                    min="1"
+                  />
+                  <button
+                    onclick="logCustomWater()"
+                    class="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-zinc-950 font-extrabold text-xs rounded-xl transition-colors whitespace-nowrap"
+                  >
+                    Tambah
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Calorie Budgeting & Meal stats -->
+            <div
+              class="bg-zinc-900 p-6 rounded-2xl border border-zinc-800 flex flex-col justify-between space-y-5"
+            >
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <h3
+                    class="text-base font-bold text-zinc-100 flex items-center gap-2"
+                  >
+                    <span class="text-emerald-500"
+                      ><i class="fa-solid fa-utensils"></i
+                    ></span>
+                    Kalori Harian
+                  </h3>
+                  <span
+                    class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 font-bold"
+                    id="diet-calorie-status"
+                    >Defisit OK</span
+                  >
+                </div>
+                <p class="text-xs text-zinc-400">
+                  Total kalori bersih hari ini (Makanan Masuk dikurangi Kalori
+                  Keluar).
+                </p>
+              </div>
+
+              <!-- Calorie details stack -->
+              <div class="space-y-4 py-2">
+                <div
+                  class="flex justify-between items-center text-sm border-b border-zinc-800 pb-2"
+                >
+                  <span class="text-zinc-400 font-semibold"
+                    >Target Kalori Masuk:</span
+                  >
+                  <span
+                    class="font-extrabold text-zinc-200"
+                    id="diet-cal-target-in"
+                    >2000 kcal</span
+                  >
+                </div>
+                <div
+                  class="flex justify-between items-center text-sm border-b border-zinc-800 pb-2"
+                >
+                  <span class="text-zinc-400 font-semibold"
+                    >Total Terkonsumsi:</span
+                  >
+                  <span
+                    class="font-extrabold text-emerald-400"
+                    id="diet-cal-current-in"
+                    >0 kcal</span
+                  >
+                </div>
+                <div
+                  class="flex justify-between items-center text-sm border-b border-zinc-800 pb-2"
+                >
+                  <span class="text-zinc-400 font-semibold"
+                    >Total Terbakar (Latihan + BMR):</span
+                  >
+                  <span
+                    class="font-extrabold text-orange-400"
+                    id="diet-cal-burned"
+                    >0 kcal</span
+                  >
+                </div>
+                <div class="flex justify-between items-center text-sm pt-1">
+                  <span class="text-zinc-300 font-bold"
+                    >Kalori Bersih Hari Ini:</span
+                  >
+                  <span
+                    class="font-black text-lg text-amber-500"
+                    id="diet-cal-net"
+                    >0 kcal</span
+                  >
+                </div>
+              </div>
+
+              <!-- Quick meal helper info -->
+              <div
+                class="bg-zinc-950 p-3.5 rounded-xl border border-zinc-800 text-[11px] text-zinc-400 flex items-center gap-2.5"
+              >
+                <span class="text-amber-500"
+                  ><i class="fa-solid fa-circle-exclamation text-sm"></i
+                ></span>
+                <span
+                  >Target defisit kalori Anda adalah menurunkan berat badan
+                  secara konstan dan sehat, King.</span
+                >
+              </div>
+            </div>
+          </div>
+
+          <!-- Meal Logger Form -->
+          <div class="bg-zinc-900 p-6 rounded-2xl border border-zinc-800">
+            <h3
+              class="text-base font-bold text-zinc-100 mb-4 flex items-center gap-2"
+            >
+              <span class="text-emerald-500"
+                ><i class="fa-solid fa-square-plus"></i
+              ></span>
+              Catat Makanan & Minuman
+            </h3>
+            <form
+              id="meal-logger-form"
+              onsubmit="logMeal(event)"
+              class="grid grid-cols-1 md:grid-cols-4 gap-4"
+            >
+              <div>
+                <label
+                  class="block text-xs font-bold text-zinc-400 mb-1.5 uppercase tracking-wider"
+                  >Nama Makanan/Camilan</label
+                >
+                <input
+                  type="text"
+                  id="meal-name"
+                  oninput="autoEstimateCalorie(this.value)"
+                  placeholder="misal: Dada Ayam Bakar, Nasi Merah, dll"
+                  required
+                  class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-zinc-100 focus:outline-none focus:border-emerald-500/60 font-semibold"
+                />
+              </div>
+              <div>
+                <label
+                  class="block text-xs font-bold text-zinc-400 mb-1.5 uppercase tracking-wider"
+                  >Kalori (kcal)</label
+                >
+                <input
+                  type="number"
+                  id="meal-calories"
+                  placeholder="misal: 350"
+                  required
+                  min="1"
+                  class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-zinc-100 focus:outline-none focus:border-emerald-500/60 font-semibold"
+                />
+              </div>
+              <div>
+                <label
+                  class="block text-xs font-bold text-zinc-400 mb-1.5 uppercase tracking-wider"
+                  >Kategori Makan</label
+                >
+                <select
+                  id="meal-category"
+                  required
+                  class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-zinc-100 focus:outline-none focus:border-emerald-500/60 font-semibold"
+                >
+                  <option value="Sarapan">Sarapan</option>
+                  <option value="Makan Siang">Makan Siang</option>
+                  <option value="Makan Malam">Makan Malam</option>
+                  <option value="Camilan">Camilan</option>
+                </select>
+              </div>
+              <div class="flex items-end">
+                <button
+                  type="submit"
+                  class="w-full py-2.5 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-black text-sm rounded-xl transition-colors shadow-lg shadow-emerald-500/15"
+                >
+                  Log Makanan
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Today's Meal list -->
+          <div class="bg-zinc-900 p-6 rounded-2xl border border-zinc-800">
+            <h3 class="text-base font-bold text-zinc-100 mb-4">
+              Daftar Makanan Hari Ini
+            </h3>
+            <div id="meal-list-container" class="space-y-3">
+              <!-- Dynamic meals listed here -->
+              <p class="text-xs text-zinc-500 text-center py-4">
+                Belum ada makanan tercatat untuk hari ini.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================== 4. SETTINGS TAB ================== -->
+        <section id="tab-settings" class="tab-content space-y-6">
+          <!-- Target configuration panel -->
+          <div class="bg-zinc-900 p-6 rounded-2xl border border-zinc-800">
+            <h3 class="text-base font-bold text-zinc-100 mb-2">
+              Konfigurasi Target Harian
+            </h3>
+            <p class="text-xs text-zinc-400 mb-6">
+              Sesuaikan rencana diet dan batas latihan fisik harian sesuai
+              instruksi personalmu, King.
+            </p>
+
+            <form
+              id="settings-goals-form"
+              onsubmit="saveTargetSettings(event)"
+              class="space-y-5"
+            >
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Left: Fitness Goals -->
+                <div class="space-y-4">
+                  <h4
+                    class="font-extrabold text-xs uppercase tracking-widest text-zinc-400 border-b border-zinc-800 pb-2"
+                  >
+                    Target Fitness
+                  </h4>
+
+                  <div>
+                    <label class="block text-xs font-bold text-zinc-400 mb-1.5"
+                      >Target Lari Harian (Menit)</label
+                    >
+                    <input
+                      type="number"
+                      id="settings-target-run"
+                      required
+                      min="1"
+                      class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-zinc-100 focus:outline-none focus:border-brand-500/60 font-semibold"
+                    />
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-bold text-zinc-400 mb-1.5"
+                      >Target Push-Up Harian (Reps)</label
+                    >
+                    <input
+                      type="number"
+                      id="settings-target-pushup"
+                      required
+                      min="1"
+                      class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-zinc-100 focus:outline-none focus:border-brand-500/60 font-semibold"
+                    />
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-bold text-zinc-400 mb-1.5"
+                      >Target Sit-Up Harian (Reps)</label
+                    >
+                    <input
+                      type="number"
+                      id="settings-target-situp"
+                      required
+                      min="1"
+                      class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-zinc-100 focus:outline-none focus:border-brand-500/60 font-semibold"
+                    />
+                  </div>
+                </div>
+
+                <!-- Right: Diet Goals -->
+                <div class="space-y-4">
+                  <h4
+                    class="font-extrabold text-xs uppercase tracking-widest text-zinc-400 border-b border-zinc-800 pb-2"
+                  >
+                    Target Diet & Hidrasi
+                  </h4>
+
+                  <div>
+                    <label class="block text-xs font-bold text-zinc-400 mb-1.5"
+                      >Batas Kalori Masuk (kcal)</label
+                    >
+                    <input
+                      type="number"
+                      id="settings-target-calories-in"
+                      required
+                      min="1"
+                      class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-zinc-100 focus:outline-none focus:border-brand-500/60 font-semibold"
+                    />
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-bold text-zinc-400 mb-1.5"
+                      >Target Air Minum Harian (ml)</label
+                    >
+                    <input
+                      type="number"
+                      id="settings-target-water"
+                      required
+                      min="100"
+                      class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-zinc-100 focus:outline-none focus:border-brand-500/60 font-semibold"
+                    />
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-bold text-zinc-400 mb-1.5"
+                      >Target Aktif Kalori Terbakar (kcal)</label
+                    >
+                    <input
+                      type="number"
+                      id="settings-target-calories-burn"
+                      required
+                      min="1"
+                      class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-zinc-100 focus:outline-none focus:border-brand-500/60 font-semibold"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex justify-end pt-4">
+                <button
+                  type="submit"
+                  class="px-6 py-2.5 bg-brand-500 hover:bg-brand-600 text-zinc-950 font-black text-sm rounded-xl transition-colors shadow-lg shadow-brand-500/15"
+                >
+                  Simpan Target Baru
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Reset application data -->
+          <div
+            class="bg-zinc-900 p-6 rounded-2xl border border-zinc-800 space-y-4"
+          >
+            <div>
+              <h3 class="text-base font-bold text-red-500">Zona Bahaya</h3>
+              <p class="text-xs text-zinc-400 mt-1">
+                Gunakan fitur di bawah untuk menghapus seluruh progres atau
+                mereset aplikasi ke setelan awal.
+              </p>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-3">
+              <button
+                onclick="resetDayProgress()"
+                class="px-5 py-2.5 bg-zinc-950 hover:bg-red-950/20 text-red-400 border border-zinc-800 hover:border-red-500/20 text-xs font-extrabold rounded-xl transition-all"
+              >
+                Reset Progres Hari Ini
+              </button>
+              <button
+                onclick="fullResetApp()"
+                class="px-5 py-2.5 bg-red-600 hover:bg-red-700 text-zinc-100 text-xs font-black rounded-xl transition-colors"
+              >
+                Hapus Seluruh Data & Kembali Ke Awal
+              </button>
+            </div>
+          </div>
+
+          <!-- Developer/Assistant notes -->
+          <div
+            class="p-6 bg-zinc-950 border border-zinc-800 rounded-2xl flex items-start gap-4"
+          >
+            <div
+              class="bg-brand-500/10 text-brand-400 p-3 rounded-xl text-lg flex items-center justify-center"
+            >
+              <i class="fa-solid fa-code"></i>
+            </div>
+            <div>
+              <h4 class="font-extrabold text-sm text-zinc-200">
+                Tentang ZutoFit v1.0
+              </h4>
+              <p class="text-xs text-zinc-400 mt-1 leading-relaxed">
+                Aplikasi penunjang program diet ini dibuat khusus oleh asisten
+                setiamu,
+                <span class="font-bold text-brand-400">Maul</span> untuk
+                <span class="font-bold text-amber-500">King Zuto</span>. Semua
+                data diproses langsung di browser Anda via penyimpanan lokal,
+                memastikan privasi penuh dan keandalan tinggi. Siap diunggah ke
+                repositori Git milik King!
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- BOTTOM NAVIGATION (Mobile) -->
+      <nav
+        class="md:hidden fixed bottom-0 left-0 right-0 bg-zinc-900 border-t border-zinc-800 px-6 py-2.5 flex items-center justify-between z-40"
+      >
+        <button
+          onclick="switchTab('dashboard')"
+          id="mobile-nav-dashboard"
+          class="flex flex-col items-center gap-1 text-zinc-500 hover:text-zinc-200 transition-colors"
+        >
+          <span class="text-base"
+            ><i class="fa-solid fa-chart-simple"></i
+          ></span>
+          <span class="text-[9px] font-bold">Dashboard</span>
+        </button>
+        <button
+          onclick="switchTab('fitness')"
+          id="mobile-nav-fitness"
+          class="flex flex-col items-center gap-1 text-zinc-500 hover:text-zinc-200 transition-colors"
+        >
+          <span class="text-base"
+            ><i class="fa-solid fa-person-running"></i
+          ></span>
+          <span class="text-[9px] font-bold">Fitness</span>
+        </button>
+        <button
+          onclick="switchTab('diet')"
+          id="mobile-nav-diet"
+          class="flex flex-col items-center gap-1 text-zinc-500 hover:text-zinc-200 transition-colors"
+        >
+          <span class="text-base"><i class="fa-solid fa-carrot"></i></span>
+          <span class="text-[9px] font-bold">Diet</span>
+        </button>
+        <button
+          onclick="switchTab('settings')"
+          id="mobile-nav-settings"
+          class="flex flex-col items-center gap-1 text-zinc-500 hover:text-zinc-200 transition-colors"
+        >
+          <span class="text-base"><i class="fa-solid fa-sliders"></i></span>
+          <span class="text-[9px] font-bold">Target</span>
+        </button>
+      </nav>
+    </main>
+
+    <!-- Connect External App Logic JS file -->
+    <script src="app.js"></script>
+  </body>
+</html>
